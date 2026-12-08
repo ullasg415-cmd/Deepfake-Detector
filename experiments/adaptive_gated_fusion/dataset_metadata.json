@@ -1,0 +1,24 @@
+{
+  "dataset_id": "xhlulu/140k-real-and-fake-faces",
+  "official_url": "https://www.kaggle.com/datasets/xhlulu/140k-real-and-fake-faces",
+  "status": "prepared_not_downloaded",
+  "prepared_at": "2026-12-03T06:43:46.053720+00:00",
+  "download_directory": "/Users/ullasgowdam/Documents/Deepfake-detector/experiments/adaptive_gated_fusion/downloads",
+  "raw_directory": "/Users/ullasgowdam/Documents/Deepfake-detector/experiments/adaptive_gated_fusion/raw",
+  "archive": null,
+  "archive_size_bytes": null,
+  "archive_sha256": null,
+  "downloaded_at": null,
+  "extracted_at": null,
+  "extracted_structure": null,
+  "auth_status": {
+    "authenticated": false,
+    "sources_checked": [
+      "KAGGLE_USERNAME/KAGGLE_KEY",
+      "~/.kaggle/kaggle.json",
+      "KAGGLE_CONFIG_DIR/kaggle.json"
+    ]
+  },
+  "minimum_free_bytes": 53687091200,
+  "available_free_bytes": 334465736704
+}

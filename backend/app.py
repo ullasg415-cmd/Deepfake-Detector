@@ -11,7 +11,13 @@ from flask import Flask, jsonify, render_template, request, send_from_directory,
 from PIL import Image, UnidentifiedImageError
 from werkzeug.utils import secure_filename
 
-from backend.database import init_db, log_prediction
+from backend.database import (
+    get_history,
+    get_history_count,
+    get_prediction,
+    init_db,
+    log_prediction,
+)
 from models.pipeline import DeepfakePipeline
 
 
@@ -40,13 +46,39 @@ def index() -> str:
 
 
 @app.get("/static/uploads/<path:filename>")
-def uploaded_heatmap(filename: str):
+def uploaded_asset(filename: str):
     return send_from_directory(UPLOAD_FOLDER, filename)
 
 
 @app.get("/api/health")
 def health() -> tuple[object, int]:
     return jsonify({"status": "ok"}), 200
+
+
+@app.get("/api/history")
+def history() -> tuple[object, int]:
+    try:
+        limit = int(request.args.get("limit", 20))
+        offset = int(request.args.get("offset", 0))
+    except ValueError:
+        return jsonify({"error": "invalid pagination parameters"}), 400
+    items = get_history(limit=limit, offset=offset)
+    return jsonify(
+        {
+            "items": items,
+            "limit": max(1, min(limit, 100)),
+            "offset": max(0, offset),
+            "total": get_history_count(),
+        }
+    ), 200
+
+
+@app.get("/api/history/<int:prediction_id>")
+def history_detail(prediction_id: int) -> tuple[object, int]:
+    item = get_prediction(prediction_id)
+    if item is None:
+        return jsonify({"error": "prediction not found"}), 404
+    return jsonify(item), 200
 
 
 @app.post("/api/analyze")
@@ -79,13 +111,23 @@ def analyze() -> tuple[object, int]:
 
     heatmap = result["heatmap"]
     forensic_heatmap = result["forensic_heatmap"]
+    original_name = f"{uuid.uuid4().hex}{suffix}"
+    original_path = UPLOAD_FOLDER / original_name
+    original_path.write_bytes(image_bytes)
     heatmap_name = f"{uuid.uuid4().hex}.png"
     forensic_heatmap_name = f"{uuid.uuid4().hex}.png"
     heatmap_path = UPLOAD_FOLDER / heatmap_name
     forensic_heatmap_path = UPLOAD_FOLDER / forensic_heatmap_name
     Image.fromarray(heatmap).save(heatmap_path, format="PNG")
     Image.fromarray(forensic_heatmap).save(forensic_heatmap_path, format="PNG")
-    log_prediction(image_hash, result["label"], result["confidence"])
+    prediction_id = log_prediction(
+        image_hash,
+        result["label"],
+        result["confidence"],
+        image_path=f"/static/uploads/{original_name}",
+        heatmap_path=f"/static/uploads/{heatmap_name}",
+        forensic_heatmap_path=f"/static/uploads/{forensic_heatmap_name}",
+    )
     return jsonify(
         {
             "label": result["label"],
@@ -94,5 +136,6 @@ def analyze() -> tuple[object, int]:
             "forensic_heatmap_url": url_for(
                 "static", filename=f"uploads/{forensic_heatmap_name}"
             ),
+            "prediction_id": prediction_id,
         }
     ), 200

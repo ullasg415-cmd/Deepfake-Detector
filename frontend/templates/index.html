@@ -3,61 +3,473 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07111f">
     <title>Deepfake Detector</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   </head>
   <body>
-    <main class="page-shell">
-      <header class="hero">
-        <p class="case-number">Forensic analysis / image authenticity</p>
-        <h1>Deepfake detector</h1>
-        <p class="intro">Examine a face image and review the model's highlighted regions.</p>
-      </header>
+    <div class="ambient-bg" aria-hidden="true">
+      <span class="orb orb-one"></span>
+      <span class="orb orb-two"></span>
+      <span class="grid-glow"></span>
+    </div>
 
-      <section class="upload-panel" aria-labelledby="upload-heading">
-        <h2 id="upload-heading">Submit an image</h2>
-        <form id="analyze-form">
-          <label class="file-picker" for="image-file">
-            <span class="file-picker-title">Drop an image, or browse</span>
-            <span id="file-name" class="file-name">JPG, JPEG, or PNG</span>
-            <input id="image-file" name="file" type="file" accept="image/jpeg,image/png,image/webp" required>
-          </label>
-          <button id="analyze-button" type="submit">Analyze</button>
-        </form>
-        <p id="error-message" class="message error" role="alert" hidden></p>
-        <p id="loading-message" class="message loading" role="status" hidden>Analyzing image. This may take a moment...</p>
+    <header class="nav-shell">
+      <nav class="top-nav" aria-label="Primary navigation">
+        <a class="brand" href="#top" aria-label="Deepfake Detector home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" role="img">
+              <path d="M16 3.5 26 7.8v7.7c0 6.4-4.2 11.2-10 13.5-5.8-2.3-10-7.1-10-13.5V7.8L16 3.5Z"/>
+              <path d="m11.3 16.4 3 3 6.7-7"/>
+            </svg>
+          </span>
+          <span>Deepfake Detector</span>
+        </a>
+
+        <div class="nav-actions">
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme">
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>
+            </svg>
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 15.2A8.5 8.5 0 0 1 8.8 4a8.5 8.5 0 1 0 11.2 11.2Z"/>
+            </svg>
+          </button>
+          <a class="nav-cta" href="#analyzer">Analyse Image</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero-section" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="eyebrow reveal-item">
+            <span class="status-dot"></span>
+            AI image authenticity analysis
+          </div>
+          <h1 class="reveal-item" id="hero-title">
+            See beyond the
+            <span>surface.</span>
+          </h1>
+          <p class="hero-description reveal-item">
+            Examine facial images with spatial, frequency, and pixel-level forensic analysis—then review the model’s visual evidence.
+          </p>
+          <div class="hero-actions reveal-item">
+            <a class="primary-button" href="#analyzer">
+              <span>Analyse Image</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4"/></svg>
+            </a>
+            <a class="text-button" href="#how-it-works">
+              How it works
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
+            </a>
+          </div>
+          <div class="trust-row reveal-item" aria-label="Analysis capabilities">
+            <div class="trust-item">
+              <span class="trust-index">01</span>
+              <span>Spatial analysis</span>
+            </div>
+            <div class="trust-item">
+              <span class="trust-index">02</span>
+              <span>Frequency analysis</span>
+            </div>
+            <div class="trust-item">
+              <span class="trust-index">03</span>
+              <span>Pixel forensics</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal-visual" aria-label="Illustrative AI forensic analysis visualization">
+          <div class="visual-frame">
+            <div class="visual-toolbar">
+              <div>
+                <span class="toolbar-dot red"></span>
+                <span class="toolbar-dot amber"></span>
+                <span class="toolbar-dot green"></span>
+              </div>
+              <span>FORENSIC / 224 × 224</span>
+              <span class="toolbar-live"><i></i> Visual layer</span>
+            </div>
+
+            <div class="forensic-canvas">
+              <div class="face-silhouette" aria-hidden="true">
+                <div class="scan-orbit orbit-one"></div>
+                <div class="scan-orbit orbit-two"></div>
+                <svg viewBox="0 0 260 300" role="img">
+                  <defs>
+                    <linearGradient id="faceFill" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#b7c5d8" stop-opacity=".82"/>
+                      <stop offset=".55" stop-color="#728ca9" stop-opacity=".46"/>
+                      <stop offset="1" stop-color="#2f5277" stop-opacity=".68"/>
+                    </linearGradient>
+                    <filter id="softGlow">
+                      <feGaussianBlur stdDeviation="3" result="blur"/>
+                      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                  </defs>
+                  <ellipse cx="130" cy="143" rx="78" ry="99" fill="url(#faceFill)" stroke="#96bff2" stroke-opacity=".55" stroke-width="1"/>
+                  <path d="M67 134c17-18 38-24 63-24 25 0 47 6 63 24" fill="none" stroke="#a9cbf5" stroke-opacity=".22"/>
+                  <path d="M88 143c10-7 20-7 30 0M142 143c10-7 20-7 30 0" fill="none" stroke="#d7e9ff" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M130 145c-3 18-4 35 1 46 7 3 14 3 20 0" fill="none" stroke="#c2dafa" stroke-opacity=".6"/>
+                  <path d="M106 210c16 10 32 10 48 0" fill="none" stroke="#d5e8ff" stroke-opacity=".72" stroke-width="2"/>
+                  <g opacity=".32" stroke="#a8cef6" stroke-width=".7">
+                    <path d="M130 44v202M52 143h156M77 83l106 120M183 83 77 203"/>
+                    <ellipse cx="130" cy="143" rx="53" ry="78" fill="none"/>
+                    <ellipse cx="130" cy="143" rx="29" ry="50" fill="none"/>
+                  </g>
+                  <g filter="url(#softGlow)" fill="#4fc3ff">
+                    <circle cx="130" cy="143" r="2.3"/><circle cx="130" cy="94" r="1.8"/><circle cx="130" cy="192" r="1.8"/><circle cx="77" cy="143" r="1.8"/><circle cx="183" cy="143" r="1.8"/>
+                  </g>
+                </svg>
+                <span class="scan-line"></span>
+              </div>
+
+              <div class="analysis-chip chip-one">
+                <span>Spatial</span>
+                <i></i>
+              </div>
+              <div class="analysis-chip chip-two">
+                <span>Frequency</span>
+                <i></i>
+              </div>
+              <div class="analysis-chip chip-three">
+                <span>Forensics</span>
+                <i></i>
+              </div>
+
+              <div class="coordinate coordinate-x">X 224</div>
+              <div class="coordinate coordinate-y">Y 224</div>
+            </div>
+
+            <div class="visual-footer">
+              <div class="footer-analysis">
+                <span>Evidence layers</span>
+                <div class="layer-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="footer-state"><span></span> Ready for analysis</div>
+            </div>
+          </div>
+          <span class="visual-glow"></span>
+        </div>
       </section>
 
-      <section id="results" class="results-panel" aria-labelledby="results-heading" hidden>
-        <div class="results-heading">
+      <section class="capabilities-strip" id="how-it-works" aria-label="Analysis overview">
+        <article>
+          <span class="capability-number">01</span>
+          <div><h2>Upload</h2><p>Select a face image for examination.</p></div>
+        </article>
+        <article>
+          <span class="capability-number">02</span>
+          <div><h2>Analyse</h2><p>Review visual and pixel-level model evidence.</p></div>
+        </article>
+        <article>
+          <span class="capability-number">03</span>
+          <div><h2>Evaluate</h2><p>Inspect the prediction and Grad-CAM overlays.</p></div>
+        </article>
+      </section>
+
+      <section class="analyzer-section" id="analyzer" aria-labelledby="upload-heading">
+        <div class="section-heading">
           <div>
-            <p class="section-label">Analysis result</p>
-            <h2 id="results-heading">Findings</h2>
+            <p class="section-kicker">Image examination</p>
+            <h2 id="upload-heading">Upload an image for analysis</h2>
           </div>
-          <span id="prediction-label" class="prediction-badge"></span>
+          <span class="format-note">JPG · JPEG · PNG · WEBP</span>
         </div>
-        <div class="confidence-block">
-          <span class="result-label">Confidence</span>
-          <strong id="confidence-value"></strong>
-        </div>
-        <div class="evidence-section">
-          <h3>Visual evidence</h3>
-          <div class="evidence-grid">
-            <figure class="evidence-item">
-              <img id="original-image" alt="Original uploaded image">
-              <figcaption>Original</figcaption>
-            </figure>
-            <figure class="evidence-item">
-              <img id="heatmap-image" alt="Grad-CAM heatmap showing the model's focus">
-              <figcaption>Texture &amp; blending focus</figcaption>
-            </figure>
-            <figure class="evidence-item">
-              <img id="forensic-heatmap-image" alt="Forensic Grad-CAM heatmap showing noise-residual focus">
-              <figcaption>Noise-residual focus</figcaption>
-            </figure>
+
+        <form id="analyze-form">
+          <input id="image-file" name="file" type="file" accept="image/jpeg,image/png,image/webp" required>
+
+          <div class="upload-workspace" id="upload-workspace">
+            <label class="file-picker" for="image-file" id="file-picker">
+              <span class="upload-visual" aria-hidden="true">
+                <span class="upload-rings"></span>
+                <span class="upload-icon">
+                  <svg viewBox="0 0 24 24"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>
+                </span>
+              </span>
+              <span class="file-picker-title">Drop an image here</span>
+              <span class="file-picker-copy">or choose a face image from your device</span>
+              <span class="browse-files-button">Browse Files</span>
+              <span id="file-name" class="file-name">Supported formats: JPG, JPEG, PNG or WEBP</span>
+            </label>
+
+            <section class="image-preview-panel" id="image-preview-panel" aria-label="Selected image preview" hidden>
+              <div class="preview-frame">
+                <img id="preview-original-image" alt="Selected uploaded image">
+                <span class="forensic-grid" aria-hidden="true"></span>
+                <span class="scan-glow" aria-hidden="true"></span>
+                <span class="preview-scan" aria-hidden="true"></span>
+                <span class="corner-bracket corner-bracket-tl" aria-hidden="true"></span>
+                <span class="corner-bracket corner-bracket-tr" aria-hidden="true"></span>
+                <span class="corner-bracket corner-bracket-bl" aria-hidden="true"></span>
+                <span class="corner-bracket corner-bracket-br" aria-hidden="true"></span>
+                <span class="analysis-reticle reticle-one" aria-hidden="true"></span>
+                <span class="analysis-reticle reticle-two" aria-hidden="true"></span>
+              </div>
+              <div class="preview-details">
+                <div class="preview-heading">
+                  <div>
+                    <p class="section-kicker">Selected image</p>
+                    <strong id="selected-file-name">—</strong>
+                  </div>
+                  <span class="preview-ready"><i></i> Ready</span>
+                </div>
+                <dl class="file-details">
+                  <div>
+                    <dt>Format</dt>
+                    <dd id="selected-file-format">—</dd>
+                  </div>
+                  <div>
+                    <dt>File size</dt>
+                    <dd id="selected-file-size">—</dd>
+                  </div>
+                </dl>
+                <div class="analysis-status" id="analysis-status" aria-live="polite" hidden>
+                  <span class="analysis-status-indicator" aria-hidden="true"><i></i></span>
+                  <div>
+                    <strong>Image analysis in progress</strong>
+                    <span>Examining image authenticity</span>
+                  </div>
+                </div>
+                <div class="preview-actions">
+                  <button id="change-image-button" type="button">Change image</button>
+                  <button id="remove-image-button" type="button">Remove</button>
+                </div>
+              </div>
+            </section>
           </div>
-        </div>
+
+          <div class="form-actions">
+            <button id="analyze-button" class="analyze-button" type="submit" disabled>
+              <span>Analyse Image</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4"/></svg>
+            </button>
+          </div>
+        </form>
+
+        <p id="error-message" class="message error" role="alert" hidden></p>
+        <p id="loading-message" class="message loading" role="status" hidden>
+          <span class="loading-spinner" aria-hidden="true"></span>
+          Analyzing image. This may take a moment...
+        </p>
+
+        <section id="results" class="results-panel" aria-labelledby="results-heading" hidden>
+          <div class="results-dashboard-header">
+            <div>
+              <p class="section-kicker"><span class="complete-dot"></span> Analysis complete</p>
+              <h2 id="results-heading">Forensic findings</h2>
+            </div>
+            <button id="analyse-another-button" class="secondary-action" type="button">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
+              Analyse another
+            </button>
+          </div>
+
+          <div class="results-dashboard">
+            <article class="verdict-card" id="verdict-card">
+              <div class="verdict-topline">
+                <p>Prediction result</p>
+                <span class="verdict-status"><i></i> Model output</span>
+              </div>
+              <div class="verdict-main">
+                <span class="verdict-icon" aria-hidden="true">
+                  <svg class="verdict-icon-real" viewBox="0 0 32 32"><path d="M16 3.5 26 7.8v7.7c0 6.4-4.2 11.2-10 13.5-5.8-2.3-10-7.1-10-13.5V7.8L16 3.5Z"/><path d="m11.3 16.4 3 3 6.7-7"/></svg>
+                  <svg class="verdict-icon-fake" viewBox="0 0 32 32"><path d="M16 3.5 26 7.8v7.7c0 6.4-4.2 11.2-10 13.5-5.8-2.3-10-7.1-10-13.5V7.8L16 3.5Z"/><path d="M12 12l8 8M20 12l-8 8"/></svg>
+                </span>
+                <span id="prediction-label" class="prediction-badge"></span>
+              </div>
+              <p class="verdict-summary" id="verdict-summary"></p>
+            </article>
+
+            <article class="confidence-card">
+              <div class="metric-heading">
+                <p>Returned value</p>
+                <span>Fake probability</span>
+              </div>
+              <div class="confidence-gauge" id="confidence-gauge">
+                <svg viewBox="0 0 180 180" aria-hidden="true">
+                  <circle class="gauge-track" cx="90" cy="90" r="73"/>
+                  <circle class="gauge-progress" id="gauge-progress" cx="90" cy="90" r="73"/>
+                </svg>
+                <div class="gauge-center">
+                  <strong id="confidence-value">—</strong>
+                  <span>API value</span>
+                </div>
+              </div>
+              <p class="metric-note">Sigmoid output from the existing fusion model. This is not presented as calibrated confidence.</p>
+            </article>
+
+            <article class="original-card">
+              <div class="image-card-heading">
+                <div>
+                  <p>Source image</p>
+                  <h3>Original Image</h3>
+                </div>
+                <span id="result-file-format">—</span>
+              </div>
+              <figure class="result-original-frame">
+                <img id="original-image" alt="Original uploaded image">
+              </figure>
+              <div class="original-caption">
+                <span id="result-file-name">Uploaded image</span>
+                <span id="result-file-size">—</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="evidence-section">
+            <div class="evidence-heading">
+              <div>
+                <p class="section-kicker">Model evidence</p>
+                <h3>Forensic visualisation</h3>
+              </div>
+              <div class="comparison-mode" aria-label="Image comparison mode">
+                <button class="comparison-mode-button active" type="button" data-compare-mode="side" aria-pressed="true">Side by side</button>
+                <button class="comparison-mode-button" type="button" data-compare-mode="focus" aria-pressed="false">Focus view</button>
+              </div>
+            </div>
+
+            <p class="evidence-disclaimer">Heatmaps visualise model attention and residual response; they do not independently prove that an image is authentic or manipulated.</p>
+
+            <div class="visualisation-grid" id="visualisation-grid" data-view="side">
+              <article class="visualisation-card spatial-card">
+                <div class="visualisation-header">
+                  <div>
+                    <p>Spatial branch</p>
+                    <h4>EfficientNet-B0 Grad-CAM</h4>
+                  </div>
+                  <button class="inspection-button" type="button" data-inspect="spatial" aria-label="Inspect spatial heatmap fullscreen">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3H3v4M13 3h4v4M7 17H3v-4M13 17h4v-4"/></svg>
+                    Enlarge
+                  </button>
+                </div>
+                <div class="comparison-view">
+                  <figure class="comparison-image original-comparison">
+                    <span class="comparison-label">Original</span>
+                    <img id="spatial-original-image" alt="Original image for spatial comparison">
+                  </figure>
+                  <figure class="comparison-image">
+                    <span class="comparison-label">Spatial heatmap</span>
+                    <img id="heatmap-image" alt="Grad-CAM heatmap showing the model's focus" data-inspectable="spatial">
+                  </figure>
+                </div>
+                <p class="branch-description">The spatial branch extracts visual features from the detected face using the existing EfficientNet-B0 model.</p>
+              </article>
+
+              <article class="visualisation-card forensic-card">
+                <div class="visualisation-header">
+                  <div>
+                    <p>Forensic branch</p>
+                    <h4>SRM residual Grad-CAM</h4>
+                  </div>
+                  <button class="inspection-button" type="button" data-inspect="forensic" aria-label="Inspect forensic heatmap fullscreen">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3H3v4M13 3h4v4M7 17H3v-4M13 17h4v-4"/></svg>
+                    Enlarge
+                  </button>
+                </div>
+                <div class="comparison-view">
+                  <figure class="comparison-image original-comparison">
+                    <span class="comparison-label">Original</span>
+                    <img id="forensic-original-image" alt="Original image for forensic comparison">
+                  </figure>
+                  <figure class="comparison-image">
+                    <span class="comparison-label">Forensic heatmap</span>
+                    <img id="forensic-heatmap-image" alt="Forensic Grad-CAM heatmap showing noise-residual focus" data-inspectable="forensic">
+                  </figure>
+                </div>
+                <p class="branch-description">The forensic branch uses fixed SRM residual filters followed by the existing convolutional feature network.</p>
+              </article>
+            </div>
+
+            <section class="branch-explanation" aria-labelledby="branch-explanation-heading">
+              <div class="branch-explanation-header">
+                <p class="section-kicker">Architecture overview</p>
+                <h3 id="branch-explanation-heading">Three analysis branches</h3>
+              </div>
+              <div class="branch-grid">
+                <article>
+                  <span class="branch-index">01</span>
+                  <div>
+                    <h4>Spatial Analysis</h4>
+                    <p>EfficientNet-B0 extracts visual and facial texture features from the detected face.</p>
+                  </div>
+                </article>
+                <article>
+                  <span class="branch-index">02</span>
+                  <div>
+                    <h4>Frequency Analysis</h4>
+                    <p>A Fast Fourier Transform radial profile characterises frequency-domain properties. No separate frequency heatmap is returned by the application.</p>
+                  </div>
+                </article>
+                <article>
+                  <span class="branch-index">03</span>
+                  <div>
+                    <h4>Forensic Analysis</h4>
+                    <p>SRM residual features examine pixel and noise-artifact patterns using the existing forensic network.</p>
+                  </div>
+                </article>
+              </div>
+            </section>
+          </div>
+
+          <dialog class="inspection-dialog" id="inspection-dialog" aria-labelledby="inspection-title">
+            <div class="inspection-toolbar">
+              <div>
+                <p class="section-kicker">Forensic inspection</p>
+                <h3 id="inspection-title">Image viewer</h3>
+              </div>
+              <button class="inspection-close" id="inspection-close" type="button" aria-label="Close fullscreen inspection">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>
+              </button>
+            </div>
+            <div class="inspection-stage" id="inspection-stage">
+              <img id="inspection-original" alt="Original uploaded image">
+              <img id="inspection-evidence" alt="Existing forensic heatmap">
+            </div>
+            <div class="inspection-controls">
+              <span id="inspection-label">Heatmap</span>
+              <div>
+                <button type="button" id="zoom-out-button" aria-label="Zoom out">−</button>
+                <span id="zoom-value">100%</span>
+                <button type="button" id="zoom-in-button" aria-label="Zoom in">+</button>
+              </div>
+              <button type="button" id="inspection-reset-button">Reset</button>
+            </div>
+          </dialog>
+        </section>
+
+        <section class="history-section" id="history-section" aria-labelledby="history-heading">
+          <div class="history-heading">
+            <div>
+              <p class="section-kicker">Forensic audit trail</p>
+              <h2 id="history-heading">Prediction history</h2>
+            </div>
+            <button id="history-refresh-button" class="secondary-action" type="button">Refresh</button>
+          </div>
+          <p id="history-status" class="history-status" role="status">Loading history...</p>
+          <div id="history-list" class="history-list"></div>
+          <div class="history-actions">
+            <button id="history-load-more" class="secondary-action" type="button" hidden>Load more</button>
+          </div>
+        </section>
       </section>
+
+      <dialog class="history-dialog" id="history-dialog" aria-labelledby="history-dialog-title">
+        <div class="inspection-toolbar">
+          <div>
+            <p class="section-kicker">Audit record</p>
+            <h3 id="history-dialog-title">Prediction details</h3>
+          </div>
+          <button class="inspection-close" id="history-dialog-close" type="button" aria-label="Close audit record">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>
+          </button>
+        </div>
+        <div id="history-detail" class="history-detail"></div>
+      </dialog>
     </main>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
   </body>

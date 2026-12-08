@@ -32,8 +32,9 @@ class FusionMLP(nn.Module):
         ).float()
         if combined.shape != (1536,):
             raise ValueError(f"Expected 1536 fused features, got {tuple(combined.shape)}")
-        confidence = float(self(combined.unsqueeze(0)).item())
-        label = "FAKE" if confidence > 0.5 else "REAL"
+        fake_probability = float(self(combined.unsqueeze(0)).item())
+        label = "FAKE" if fake_probability > 0.5 else "REAL"
+        confidence = fake_probability if label == "FAKE" else 1.0 - fake_probability
         return label, confidence
 
 

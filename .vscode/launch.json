@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "TruthLens AI: Flask (5050)",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${command:python.interpreterPath}",
+      "module": "flask",
+      "args": [
+        "--app",
+        "backend.app",
+        "run",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "5050"
+      ],
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "FLASK_DEBUG": "1"
+      },
+      "justMyCode": true,
+      "serverReadyAction": {
+        "pattern": "https?://[^\n]+",
+        "uriFormat": "http://127.0.0.1:5050/",
+        "action": "openExternally"
+      }
+    }
+  ]
+}
